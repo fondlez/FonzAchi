@@ -12,6 +12,8 @@ client.
 
 ## Slash Commands
 
+Commands: `/link` | `/alink` | `/fonzachi`
+
 - [x] `/link help`: show this help
 - [x] `/link <query>`: search for subtext `query` in character Achievements then 
 list any found as chat links.
