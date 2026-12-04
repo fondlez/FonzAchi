@@ -1,0 +1,22 @@
+# FonzAchi
+
+### [Download Latest](https://github.com/fondlez/FonzAchi/releases/latest)
+
+***
+
+## Description
+
+FonzAchi is a World of Warcraft addon to search character Achievements and 
+display the results in chat.
+Tested on the Wrath of the Lich King (3.3.5) client.
+
+## Slash Commands
+
+- [x] `/link help`: show this help
+- [x] `/link <query>`: search for subtext `query` in character Achievements then 
+list any found as chat links.
+
+
+
+
+

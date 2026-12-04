@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <Include file="locales\locales.xml"/>
+  
+  <Include file="base.lua"/>
+  <Include file="debug.lua"/>
+  <Include file="core.lua"/>
+</Ui>
