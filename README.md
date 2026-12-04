@@ -7,8 +7,8 @@
 ## Description
 
 FonzAchi is a World of Warcraft addon to search character Achievements and 
-display the results in chat. Tested on the Wrath of the Lich King (3.3.5) 
-client.
+display the results in chat. It will search title, description and reward text
+of achievements. Tested on the Wrath of the Lich King (3.3.5) client.
 
 ## Slash Commands
 
