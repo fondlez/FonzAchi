@@ -16,7 +16,7 @@ client.
 - [x] `/link <query>`: search for subtext `query` in character Achievements then 
 list any found as chat links.
 
-![Example screenshot](doc/img/example.png "Example")
+![Example screenshot](doc/img/example.jpg "Example")
 
 
 
