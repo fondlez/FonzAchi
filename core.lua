@@ -12,6 +12,7 @@ local GetCategoryNumAchievements = GetCategoryNumAchievements
 
 local strlenutf8 = strlenutf8
 local format, find, gsub = string.format, string.find, string.gsub
+local sort, tinsert = table.sort, table.insert
   
 local strtrim = strtrim or function(str)
   return (gsub(str, "^%s*(.-)%s*$", "%1"))
@@ -23,45 +24,51 @@ function print(msg, no_header)
     msg))
 end
 
-function c(r, g, b, a)
-  if not a then a = 1 end
+function sortRecords2(records, field1, reverse1, field2, reverse2)
+  if not records or type(records) ~= "table" then return end
+  if not field1 then return end
   
-  local mt = {
-    __metatable=false,
-    __newindex=pass,
-    color={ r, g, b, a },
-  }
+  sort(records, function(a, b)
+    if a[field1] and b[field1] and a[field1] ~= b[field1] then
+      if not reverse1 then
+        return a[field1] < b[field1]
+      else
+        return a[field1] > b[field1]
+      end
+    end
+    if field2 and a[field2] and b[field2] and a[field2] ~= b[field2] then
+      if not reverse2 then
+        return a[field2] < b[field2]
+      else
+        return a[field2] > b[field2]
+      end
+    end
+  end)
   
-  function mt:__call(text)
-		local r, g, b, a = unpack(mt.color)
-		if text then
-			return format("|c%02X%02X%02X%02X", a, r, g, b) 
-        .. tostring(text) .. FONT_COLOR_CODE_CLOSE
-		else
-			return r/255, g/255, b/255, a
-		end
-  end
-  
-  function mt:__concat(text)
-		local r, g, b, a = unpack(mt.color)
-		return format("|c%02X%02X%02X%02X", a, r, g, b) .. tostring(text)
-  end
-  
-  return setmetatable({}, mt)
+  return records
 end
 
 ---
 
-local GOLD = c(255, 255, 154)
-local WHITE = c(255, 255, 255)
 local DONE = "|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t"
 local NOT_DONE = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:0|t"
+local NUM_LINES_SHOW = 15
+
+function multiMatch(texts, query)
+  for _, field in ipairs(texts) do
+    if field and field ~= "" and find(strlower(field), strlower(query), 1, 
+        true) then
+      return true
+    end
+  end
+  return false
+end
 
 function search(query)
-  print(format(L["Searching for: '%s'"], WHITE(query)))
+  print(format(L["searching for '%s'"], query))
   
   local seen = {}
-  local matches = 0
+  local matches = {}
   local categories = GetCategoryList()
   
   for _, categoryId in ipairs(categories) do
@@ -76,30 +83,35 @@ function search(query)
       if id and not seen[id] then
         seen[id] = true
         
-        local name_condition = name and find(strlower(name), query, 1, true)
-        local desc_condition = description 
-          and find(strlower(description), query, 1, true)
-        local lreward = reward and reward ~= "" and strlower(reward)
-        local reward_condition = lreward and find(lreward, query, 1, true)
-        
-        if name_condition or reward_condition or desc_condition then
+        if multiMatch({name, reward, description}, query) then
           local link = GetAchievementLink(id)
           
           if link then            
-            print(format("- %s %s %s", 
-              completed and DONE or NOT_DONE,
-              link, 
-              reward_condition and GOLD(reward) or ""), 
-              true)
-
-            matches = matches + 1
+            tinsert(matches, {["name"]=name, ["link"]=link, 
+              ["completed"]=completed and 1 or 0})
           end
         end
       end
     end
   end
   
-  print(format(L["Found: %s achievement(s)."], WHITE(matches)))
+  if #matches > 1 then
+    sortRecords2(matches, "completed", true, "name")
+  end
+  
+  local within_limit = (#matches <= NUM_LINES_SHOW)
+  for i = 1, within_limit and #matches or NUM_LINES_SHOW do
+    local entry = matches[i]
+    print(format("- %s %s", 
+      entry["completed"] == 1 and DONE or NOT_DONE, 
+      entry["link"]), 
+      true)
+  end
+  
+  print(format("%s%s", 
+    format(L["found %s achievement(s)."], #matches),
+    within_limit and "" 
+      or format(L[" Showing maximum of %s."], NUM_LINES_SHOW)))
 end
 
 ---
@@ -117,13 +129,13 @@ function SlashCmdList.FonzAchi(msg)
     return
   end
   
-  if strlenutf8(lmsg) < 3 then
-    A.error(L["Text too short (3 letters minimum)."])
+  if strlenutf8(msg) < 3 then
+    A.error(L["text is too short (3 letters minimum)."])
     return
   end
   
-  search(lmsg)
+  search(msg)
 end
-_G.SLASH_FonzAchi1 = L["SLASHCMD_SHORT"]
-_G.SLASH_FonzAchi2 = L["SLASHCMD_LONG"]
-_G.SLASH_FonzAchi3 = L["SLASHCMD_FULL"]
+_G.SLASH_FonzAchi1 = L["SLASHCMD_CMD1"]
+_G.SLASH_FonzAchi2 = L["SLASHCMD_CMD2"]
+_G.SLASH_FonzAchi3 = L["SLASHCMD_CMD3"]
