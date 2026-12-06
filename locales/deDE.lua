@@ -17,15 +17,16 @@ FonzAchi_Localization["deDE"] = {
   SUBCOMMAND_HELP = "help",
   HELP_TITLE = "Search Achievements by subtext and display as chat links.",
   HELP_DESCRIPTION = 
-[[Commands: /link | /achi | /fonzachi
+[[Commands: /link (/achi) | /linkt (/achit)
 ["?" | "help" | <query>]
 
 Usage:
 - /link ["?" | "help"]: show this help text in chat.
 - /link <query>: search for subtext <query> in character Achievements then list any found as chat links.
+- /linkt <query>: compare subtext <query> in target Achievements then list any found as chat links.
 ]],
   
   SLASHCMD_CMD1 = "/link",
   SLASHCMD_CMD2 = "/achi",
-  SLASHCMD_CMD3 = "/fonzachi",
+  SLASHCMD_CMD3 = "/linkt",  SLASHCMD_CMD4 = "/achit",
 }

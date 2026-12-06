@@ -138,4 +138,3 @@ function SlashCmdList.FonzAchi(msg)
 end
 _G.SLASH_FonzAchi1 = L["SLASHCMD_CMD1"]
 _G.SLASH_FonzAchi2 = L["SLASHCMD_CMD2"]
-_G.SLASH_FonzAchi3 = L["SLASHCMD_CMD3"]
