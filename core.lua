@@ -54,6 +54,27 @@ local DONE = "|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t"
 local NOT_DONE = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:0|t"
 local NUM_LINES_SHOW = 15
 
+function printMatches(matches)
+  if #matches > 1 then
+    sortRecords2(matches, "completed", true, "name")
+  end
+  
+  local within_limit = (#matches <= NUM_LINES_SHOW)
+  for i = 1, within_limit and #matches or NUM_LINES_SHOW do
+    local entry = matches[i]
+    print(format("- %s %s", 
+      entry["completed"] == 1 and DONE or NOT_DONE, 
+      entry["link"]), 
+      true)
+  end
+  
+  print(format("%s%s", 
+    format(L["found %s achievement(s)."], #matches),
+    within_limit and "" 
+      or format(L[" Showing maximum of %s."], NUM_LINES_SHOW)))
+end
+A.printMatches = printMatches
+
 function multiMatch(texts, query)
   for _, field in ipairs(texts) do
     if field and field ~= "" and find(strlower(field), strlower(query), 1, 
@@ -64,7 +85,7 @@ function multiMatch(texts, query)
   return false
 end
 
-function search(query)
+function searchSelf(query)
   print(format(L["searching for '%s'"], query))
   
   local seen = {}
@@ -95,23 +116,7 @@ function search(query)
     end
   end
   
-  if #matches > 1 then
-    sortRecords2(matches, "completed", true, "name")
-  end
-  
-  local within_limit = (#matches <= NUM_LINES_SHOW)
-  for i = 1, within_limit and #matches or NUM_LINES_SHOW do
-    local entry = matches[i]
-    print(format("- %s %s", 
-      entry["completed"] == 1 and DONE or NOT_DONE, 
-      entry["link"]), 
-      true)
-  end
-  
-  print(format("%s%s", 
-    format(L["found %s achievement(s)."], #matches),
-    within_limit and "" 
-      or format(L[" Showing maximum of %s."], NUM_LINES_SHOW)))
+  printMatches(matches)
 end
 
 ---
@@ -134,7 +139,7 @@ function SlashCmdList.FonzAchi(msg)
     return
   end
   
-  search(msg)
+  searchSelf(msg)
 end
 _G.SLASH_FonzAchi1 = L["SLASHCMD_CMD1"]
 _G.SLASH_FonzAchi2 = L["SLASHCMD_CMD2"]
