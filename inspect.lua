@@ -28,6 +28,8 @@ do
   local century_start = math.floor(year/100) * 100
   
   function strdate(year2, month, day)
+    if not year2 or not month or not day then return end
+    
     local year_sum = century_start + year2
     return format("%d-%02d-%02d", year_sum, month, day)
   end
@@ -115,41 +117,50 @@ function compareAchieves()
   
   if not nquery then
     local seen = {}
-    local categories = GetCategoryList()
+    local categories = GetCategoryList() or {}
+    local ok
     
     for _, categoryId in ipairs(categories) do
-      local num_achievements = GetComparisonCategoryNumAchievements(categoryId)
+      ok, num_achievements = pcall(GetComparisonCategoryNumAchievements,
+        categoryId)
+      num_achievements = tonumber(num_achievements)
       
-      for i = 1, num_achievements do
-        -- Achievement details are the same regardless of player unit
-        --[[ id, name, points, completed, month, day, year, description, flags, 
-        icon, rewardText --]]
-        local id, name, _, _, _, _, _, description, _, _, reward 
-          = GetAchievementInfo(categoryId, i)
-          
-        if id and not seen[id] then
-          seen[id] = true
-          
-          if multiMatch({name, reward, description}, query) then
-            -- [[ completed, month, day, year ]]
-            local completed, month, day, year = GetAchievementComparisonInfo(id)
+      if ok and num_achievements then
+        for i = 1, num_achievements do
+          -- Achievement details are the same regardless of player unit
+          --[[ id, name, points, completed, month, day, year, description,  
+          flags, icon, rewardText --]]
+          local id, name, _, _, _, _, _, description, _, _, reward 
+            = GetAchievementInfo(categoryId, i)
             
-            -- Link not available since a player can only link their own
-            tinsert(matches, {["name"]=name, 
-              ["completed"]=completed and 1 or 0,
-              ["date"]=completed and strdate(year, month, day)})
+          if id and not seen[id] then
+            seen[id] = true
+            
+            if multiMatch({name, reward, description}, query) then
+              -- [[ completed, month, day, year ]]
+              local completed, month, day, year = 
+                GetAchievementComparisonInfo(id)
+              
+              -- Link not available since a player can only link their own
+              tinsert(matches, {["name"]=name, 
+                ["completed"]=completed and 1 or 0,
+                ["date"]=completed and year and month and day 
+                  and strdate(year, month, day)})
+            end
           end
         end
       end
     end
   else
     local id, name = GetAchievementInfo(nquery)
+    id = tonumber(id)
     
     if id then
-      local completed = GetAchievementComparisonInfo(id)
+      local completed, month, day, year = GetAchievementComparisonInfo(id)
       
       tinsert(matches, {["name"]=name, ["completed"]=completed and 1 or 0,
-        ["date"]=completed and strdate(year, month, day)})
+        ["date"]=completed and year and month and day
+          and strdate(year, month, day)})
     end
   end
   
