@@ -22,6 +22,18 @@ list any found as chat text.
 
 ![Example screenshot](doc/img/example.jpg "Example")
 
+### Examples - common LFM achievement ids
+
+```lua
+/linkt 4584 -- The Light of Dawn (Lich King 25-man heroic)
+/linkt 4597 -- The Frozen Throne ('Kingslayer' 25-man)
+/linkt 4583 -- Bane of the Fallen King (Lich King 10-man heroic)
+/linkt 4631 -- Heroic: The Frostwing Halls (Sindragosa 10-man heroic)
+/linkt 4530 -- The Frozen Throne ('Kingslayer' 10-man)
+/linkt 4816 -- Heroic: The Twilight Destroyer (Halion 25-man heroic)
+/linkt 4815 -- The Twilight Destroyer (Halion 25-man)
+```
+
 ## Credits
 
 The original idea and implementation for this addon are by 
