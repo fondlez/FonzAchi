@@ -137,15 +137,13 @@ function compareAchieves()
             seen[id] = true
             
             if multiMatch({name, reward, description}, query) then
-              -- [[ completed, month, day, year ]]
               local completed, month, day, year = 
                 GetAchievementComparisonInfo(id)
               
               -- Link not available since a player can only link their own
               tinsert(matches, {["name"]=name, 
                 ["completed"]=completed and 1 or 0,
-                ["date"]=completed and year and month and day 
-                  and strdate(year, month, day)})
+                ["date"]=completed and strdate(year, month, day)})
             end
           end
         end
@@ -159,8 +157,7 @@ function compareAchieves()
       local completed, month, day, year = GetAchievementComparisonInfo(id)
       
       tinsert(matches, {["name"]=name, ["completed"]=completed and 1 or 0,
-        ["date"]=completed and year and month and day
-          and strdate(year, month, day)})
+        ["date"]=completed and strdate(year, month, day)})
     end
   end
   
