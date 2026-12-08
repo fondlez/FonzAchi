@@ -23,6 +23,7 @@ function print(msg, no_header)
     no_header and "" or format("%s: ", A.header), 
     msg))
 end
+A.print = print
 
 function sortRecords2(records, field1, reverse1, field2, reverse2)
   if not records or type(records) ~= "table" then return end
@@ -54,7 +55,7 @@ local DONE = "|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t"
 local NOT_DONE = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:0|t"
 local NUM_LINES_SHOW = 15
 
-function printMatches(matches)
+function printMatches(matches, unit_name)
   if #matches > 1 then
     sortRecords2(matches, "completed", true, "name")
   end
@@ -62,14 +63,17 @@ function printMatches(matches)
   local within_limit = (#matches <= NUM_LINES_SHOW)
   for i = 1, within_limit and #matches or NUM_LINES_SHOW do
     local entry = matches[i]
-    print(format("- %s %s", 
+    print(format("- %s %s%s", 
       entry["completed"] == 1 and DONE or NOT_DONE, 
-      entry["link"]), 
+      entry["link"] or entry["name"],
+      entry["date"] and format(L[". Completed: %s."], entry["date"]) or ""), 
       true)
   end
   
   print(format("%s%s", 
-    format(L["found %s achievement(s)."], #matches),
+    format(L["found %s achievement(s)%s."], 
+      #matches,
+      unit_name and format(L[" for '%s'"], unit_name) or ""),
     within_limit and "" 
       or format(L[" Showing maximum of %s."], NUM_LINES_SHOW)))
 end
@@ -84,40 +88,55 @@ function multiMatch(texts, query)
   end
   return false
 end
+A.multiMatch = multiMatch
 
 function searchSelf(query)
   print(format(L["searching for '%s'"], query))
   
-  local seen = {}
+  local nquery = tonumber(query)
   local matches = {}
-  local categories = GetCategoryList()
   
-  for _, categoryId in ipairs(categories) do
-    local num_achievements = GetCategoryNumAchievements(categoryId)
+  if not nquery then
+    local seen = {}
+    local categories = GetCategoryList()
     
-    for i = 1, num_achievements do
-      --[[ id, name, points, completed, month, day, year, description, flags, 
-      icon, rewardText --]]
-      local id, name, _, completed, _, _, _, description, _, _, reward 
-        = GetAchievementInfo(categoryId, i)
-        
-      if id and not seen[id] then
-        seen[id] = true
-        
-        if multiMatch({name, reward, description}, query) then
-          local link = GetAchievementLink(id)
+    for _, categoryId in ipairs(categories) do
+      local num_achievements = GetCategoryNumAchievements(categoryId)
+      
+      for i = 1, num_achievements do
+        --[[ id, name, points, completed, month, day, year, description, flags, 
+        icon, rewardText --]]
+        local id, name, _, completed, _, _, _, description, _, _, reward 
+          = GetAchievementInfo(categoryId, i)
           
-          if link then            
-            tinsert(matches, {["name"]=name, ["link"]=link, 
-              ["completed"]=completed and 1 or 0})
+        if id and not seen[id] then
+          seen[id] = true
+          
+          if multiMatch({name, reward, description}, query) then
+            local link = GetAchievementLink(id)
+            
+            if link then            
+              tinsert(matches, {["name"]=name, ["link"]=link, 
+                ["completed"]=completed and 1 or 0})
+            end
           end
         end
       end
+    end
+  else
+    local id, name, _, completed = GetAchievementInfo(nquery)
+    
+    if id then
+      local link = GetAchievementLink(id)
+      
+      tinsert(matches, {["name"]=name, ["link"]=link, 
+        ["completed"]=completed and 1 or 0})
     end
   end
   
   printMatches(matches)
 end
+A.searchSelf = searchSelf
 
 ---
 
@@ -143,3 +162,22 @@ function SlashCmdList.FonzAchi(msg)
 end
 _G.SLASH_FonzAchi1 = L["SLASHCMD_CMD1"]
 _G.SLASH_FonzAchi2 = L["SLASHCMD_CMD2"]
+
+function SlashCmdList.FonzAchit(msg)
+  msg = msg and strtrim(msg) or ""
+  local lmsg = strlower(msg)
+  
+  if lmsg == "" or lmsg == "?" or lmsg == L["SUBCOMMAND_HELP"] then
+    help()
+    return
+  end
+  
+  if strlenutf8(msg) < 3 then
+    A.error(L["text is too short (3 letters minimum)."])
+    return
+  end
+  
+  A.searchTarget(msg)
+end
+_G.SLASH_FonzAchit1 = L["SLASHCMD_CMD3"]
+_G.SLASH_FonzAchit2 = L["SLASHCMD_CMD4"]

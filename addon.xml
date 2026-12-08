@@ -3,5 +3,6 @@
   
   <Include file="base.lua"/>
   <Include file="debug.lua"/>
+  <Include file="inspect.lua"/>
   <Include file="core.lua"/>
 </Ui>
