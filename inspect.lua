@@ -5,6 +5,7 @@ local _G, env = getfenv(0), {}
 setmetatable(env, { __index = _G })
 setfenv(1, env)
 
+local AchievementFrame_LoadUI = AchievementFrame_LoadUI
 local CanInspect = CanInspect
 local CheckInteractDistance = CheckInteractDistance
 local ClearAchievementComparisonUnit = ClearAchievementComparisonUnit
@@ -73,6 +74,11 @@ function searchTarget(query)
   if frame.pending then
     A.warn(L["Target data pending. Please wait."])
     return
+  end
+  
+  -- Check Blizzard Achievement load-on-demand addon active, mitagating errors
+  if not AchievementFrame then
+    AchievementFrame_LoadUI()
   end
   
   -- Assure any prior inspect reset
