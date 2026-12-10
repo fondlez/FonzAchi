@@ -2,7 +2,7 @@
 ## Title: FonzAchi
 ## Notes: Character Achievements: query and link achievements in chat
 ## Author: fondlez
-## Version: 1.2.1
+## Version: 1.2.2
 ## DefaultState: enabled
 
 addon.xml
