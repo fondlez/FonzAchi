@@ -48,7 +48,7 @@ do
   linkers["recipe"] = linkers["spell"]
   
   function replaceRefs(msg)
-    if not msg or type(msg) ~= "string" then return msg, true end
+    if not msg or type(msg) ~= "string" then return msg, false end
     
     local orig_msg = msg
     local replaced = false
@@ -78,7 +78,7 @@ do
       A.error(format(
         L["'{ref}' ignored: message is %d bytes longer than %d chat limit."], 
         overflow, MAX_MSG_BYTES))
-      return orig_msg, true
+      return orig_msg, false
     end
     
     return msg, replaced
