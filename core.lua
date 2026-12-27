@@ -49,11 +49,40 @@ function sortRecords2(records, field1, reverse1, field2, reverse2)
   return records
 end
 
+function c(r, g, b, a)
+  if not a then a = 1 end
+  
+  local mt = {
+    __metatable=false,
+    __newindex=pass,
+    color={ r, g, b, a },
+  }
+  
+  function mt:__call(text)
+    local r, g, b, a = unpack(mt.color)
+    if text then
+      return format("|c%02X%02X%02X%02X", a, r, g, b) 
+        .. tostring(text) .. FONT_COLOR_CODE_CLOSE
+    else
+      return r/255, g/255, b/255, a
+    end
+  end
+  
+  function mt:__concat(text)
+    local r, g, b, a = unpack(mt.color)
+    return format("|c%02X%02X%02X%02X", a, r, g, b) .. tostring(text)
+  end
+  
+  return setmetatable({}, mt)
+end
+
 ---
 
 local DONE = "|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t"
 local NOT_DONE = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:0|t"
 local NUM_LINES_SHOW = 15
+local RED = c(255, 0, 0)
+local GREEN = c(0, 255, 0)
 
 function printMatches(matches, unit_name)
   if #matches > 1 then
@@ -140,6 +169,35 @@ A.searchSelf = searchSelf
 
 ---
 
+function A.initDB()
+  _G.FonzAchiDB = _G.FonzAchiDB or {}
+end
+
+function A.getDB(key, default)
+  A.initDB()
+  
+  if _G.FonzAchiDB[key] == nil then 
+    _G.FonzAchiDB[key] = default
+  end
+  
+  return _G.FonzAchiDB[key]
+end
+
+function A.setDB(key, value)
+  A.initDB()
+  
+  _G.FonzAchiDB[key] = value
+end
+
+local frame = CreateFrame("Frame")
+frame:RegisterEvent("ADDON_LOADED")
+frame:SetScript("OnEvent", function(self, event, name)
+  if event == "ADDON_LOADED" and name == A.name then
+    A.initDB()
+    self:UnregisterEvent("ADDON_LOADED")
+  end
+end)
+
 function help()
   print(format("%s\n\n%s", L["HELP_TITLE"], L["HELP_DESCRIPTION"]))
 end
@@ -181,3 +239,24 @@ function SlashCmdList.FonzAchit(msg)
 end
 _G.SLASH_FonzAchit1 = L["SLASHCMD_CMD3"]
 _G.SLASH_FonzAchit2 = L["SLASHCMD_CMD4"]
+
+function SlashCmdList.FonzAchir(msg)
+  msg = msg and strtrim(msg) or ""
+  local lmsg = strlower(msg)
+  
+  if lmsg == "?" or lmsg == L["SUBCOMMAND_HELP"] then
+    help()
+    return
+  end
+  
+  if lmsg == L["SUBCOMMAND_ON"] or lmsg == L["SUBCOMMAND_ENABLE"] then
+    A.setReflinks(true)
+  elseif lmsg == L["SUBCOMMAND_OFF"] or lmsg == L["SUBCOMMAND_DISABLE"] then
+    A.setReflinks(false)
+  end
+  
+  print(format(L["Reference Links %s."], A.getRefLinks() and GREEN(L["ON"]) 
+    or RED(L["OFF"])))
+end
+_G.SLASH_FonzAchir1 = L["SLASHCMD_CMD5"]
+_G.SLASH_FonzAchir2 = L["SLASHCMD_CMD6"]
